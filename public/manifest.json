@@ -1,0 +1,43 @@
+{
+  "name": "Bartop - Encuentra a tu barbero ideal",
+  "short_name": "Bartop",
+  "description": "Aplicación para reservar citas en barberías",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#C9A961",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["lifestyle", "business"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Buscar Barbero",
+      "short_name": "Buscar",
+      "description": "Buscar barberos disponibles",
+      "url": "/home?tab=barbers",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mis Citas",
+      "short_name": "Citas",
+      "description": "Ver mis citas programadas",
+      "url": "/appointments",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}
+
