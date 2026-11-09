@@ -11,6 +11,8 @@ interface AvailabilitySelectionStepProps {
   selectedTime: string | null;
   availableSlots: string[];
   loadingSlots: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
   onDateSelected: (date: Date) => void;
   onTimeSelected: (time: string) => void;
 }
@@ -20,6 +22,8 @@ export function AvailabilitySelectionStep({
   selectedTime,
   availableSlots,
   loadingSlots,
+  error,
+  onRetry,
   onDateSelected,
   onTimeSelected,
 }: AvailabilitySelectionStepProps) {
@@ -29,7 +33,7 @@ export function AvailabilitySelectionStep({
   );
 
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newDate = new Date(e.target.value);
+    const newDate = new Date(`${e.target.value}T00:00:00`);
     if (!isNaN(newDate.getTime())) {
       onDateSelected(newDate);
     }
@@ -82,6 +86,11 @@ export function AvailabilitySelectionStep({
                 className="h-14 bg-background-card-dark border border-border-gold rounded-lg animate-pulse"
               />
             ))}
+          </div>
+        ) : error ? (
+          <div role="alert" className="text-center py-8 text-text-secondary">
+            <p>No pudimos cargar los horarios. Revisa tu conexión.</p>
+            <button onClick={onRetry} className="text-primary-gold underline mt-3">Reintentar horarios</button>
           </div>
         ) : availableSlots.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12">

@@ -13,7 +13,7 @@ import { AppointmentDetailRow } from '@/components/appointments/AppointmentDetai
 import { PaymentStatusWidget } from '@/components/appointments/PaymentStatusWidget';
 import { AppCard } from '@/components/common/AppCard';
 import { AppButton, ButtonType } from '@/components/common/AppButton';
-import { Calendar, Clock, CreditCard, Note, Scissors, CheckCircle, X } from 'lucide-react';
+import { Calendar, Clock, CreditCard, StickyNote, Scissors, CheckCircle, X } from 'lucide-react';
 import Image from 'next/image';
 import { buildImageUrl } from '@/lib/api/endpoints';
 
@@ -151,7 +151,7 @@ export default function AppointmentDetailPage() {
                 <>
                   <div className="h-px bg-primary-gold/30" />
                   <AppointmentDetailRow
-                    icon={Note}
+                    icon={StickyNote}
                     label="Notas"
                     value={appointment.notes}
                     isMultiline

@@ -30,7 +30,7 @@ export default function ProfilePage() {
   }, []);
 
   // Determinar si el usuario es barbero
-  const isBarber = user?.isBarber && user?.barberId != null;
+  const isBarber = !!user?.isBarber && user?.barberId != null;
 
   const handleEditField = (label: string, currentValue: string, fieldType: string) => {
     setEditField({ label, value: currentValue, type: fieldType });

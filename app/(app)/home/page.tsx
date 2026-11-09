@@ -16,8 +16,8 @@ import { WorkplacesTabContent } from '@/components/home/WorkplacesTabContent';
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<'barbers' | 'workplaces'>('barbers');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState(HOME_CONSTANTS.DEFAULT_SORT_BY);
-  const [sortOrder, setSortOrder] = useState(HOME_CONSTANTS.DEFAULT_SORT_ORDER);
+  const [sortBy, setSortBy] = useState<string>(HOME_CONSTANTS.DEFAULT_SORT_BY);
+  const [sortOrder, setSortOrder] = useState<string>(HOME_CONSTANTS.DEFAULT_SORT_ORDER);
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
 
   // Debounce search query

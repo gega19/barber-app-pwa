@@ -25,7 +25,7 @@ export function TrendingBarbersSection() {
         <div className="flex items-center gap-2 flex-1 min-w-0">
           <TrendingUp className="w-6 h-6 text-primary-gold flex-shrink-0" />
           <h2 className="text-xl font-semibold text-text-primary truncate">
-            Barberos en Tendencia
+            Barberos destacados
           </h2>
         </div>
         {hasMore && (

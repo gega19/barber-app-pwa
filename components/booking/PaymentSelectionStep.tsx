@@ -1,6 +1,6 @@
 'use client';
 
-import { CreditCard, AlertCircle } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { PaymentMethod } from '@/lib/api/endpoints';
 import { PaymentMethodCard } from './PaymentMethodCard';
 import { LoadingList } from '@/components/common/LoadingList';
@@ -89,6 +89,13 @@ export function PaymentSelectionStep({
           />
         ))}
       </div>
+      {typeof paymentMethods.find(method => method.id === selectedPaymentId)?.config?.instructions === 'string' && (
+        <div className="rounded-xl bg-background-card p-4 text-sm text-text-secondary whitespace-pre-wrap break-words">
+          <h3 className="font-semibold text-text-primary mb-2">Instrucciones de pago del barbero</h3>
+          {String(paymentMethods.find(method => method.id === selectedPaymentId)?.config?.instructions)}
+        </div>
+      )}
+      <p className="text-sm text-text-secondary mt-4">La reserva no realiza cobros automáticos.</p>
     </div>
   );
 }

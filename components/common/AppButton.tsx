@@ -14,7 +14,7 @@ interface AppButtonProps {
   text: string;
   onPressed?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
   isLoading?: boolean;
-  type?: ButtonType;
+  type?: ButtonType | `${ButtonType}`;
   buttonType?: 'button' | 'submit' | 'reset';
   icon?: React.ReactNode;
   width?: string | number;

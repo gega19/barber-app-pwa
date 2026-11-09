@@ -208,7 +208,7 @@ export const authApi = {
       location?: string;
       country?: string;
       gender?: string;
-      avatar?: string;
+      avatar?: string | null;
       avatarSeed?: string;
     }): Promise<User> => {
       const response = await api.put<{ success: boolean; data: User }>('/auth/profile', data);
@@ -467,9 +467,9 @@ export interface PaymentMethod {
 }
 
 export const paymentMethodApi = {
-  getActivePaymentMethods: async (): Promise<PaymentMethod[]> => {
+  getActivePaymentMethods: async (barberId?: string): Promise<PaymentMethod[]> => {
     const response = await api.get<{ success: boolean; data: PaymentMethod[] }>(
-      '/payment-methods'
+      '/payment-methods', { params: { barberId } }
     );
     return response.data.data;
   },

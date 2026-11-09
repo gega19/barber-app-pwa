@@ -1,11 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Star, TrendingUp } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { Barber } from '@/lib/api/endpoints';
 import { AppCard } from '@/components/common/AppCard';
 import { AppAvatar } from '@/components/common/AppAvatar';
-import { AppBadge } from '@/components/common/AppBadge';
 
 interface TrendingBarberCardProps {
   barber: Barber;
@@ -18,9 +17,6 @@ export function TrendingBarberCard({ barber, position }: TrendingBarberCardProps
   const handleClick = () => {
     router.push(`/barber/${barber.id}`);
   };
-
-  // Calculate trend percentage (mock for now - would need backend data)
-  const trendPercentage = Math.round((barber.rating - 4.0) * 10);
 
   return (
     <div className="px-4 py-1">
@@ -54,11 +50,7 @@ export function TrendingBarberCard({ barber, position }: TrendingBarberCardProps
             <p className="text-sm text-text-secondary mb-2">
               {barber.specialty || barber.specialties?.[0] || 'Barbero'}
             </p>
-            <AppBadge
-              text={`+${trendPercentage}% esta semana`}
-              type="success"
-              icon={TrendingUp}
-            />
+
           </div>
 
           {/* Rating */}
