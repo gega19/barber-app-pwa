@@ -6,7 +6,7 @@
     "dev": "next dev -p 3003 --webpack",
     "build": "next build --webpack",
     "start": "next start -p ${PORT:-3003}",
-    "lint": "next lint"
+    "lint": "eslint"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.7",
