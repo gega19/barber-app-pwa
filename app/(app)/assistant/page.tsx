@@ -23,7 +23,12 @@ type Assistant = {
   features: Feature[];
   channel: { required: boolean; connected: boolean; name: string | null; preview: boolean };
   collection: Collection;
+  greeting: string;
+  summary: { text: string } | null;
 };
+
+const defaultGreeting =
+  'Hola, qué tal. Te ayudo a agendar tu cita. ¿Qué te vas a hacer y para qué día?';
 
 const titles: Record<string, string> = {
   bookings: 'Reservas por chat',
@@ -131,12 +136,58 @@ function AssistantPage() {
             {feature.chosen && feature.needsChannel && data && (
               <WhatsappNotice connected={data.channel.connected} name={data.channel.name} onConnect={connect} />
             )}
+            {feature.key === 'summaries' && feature.active && data?.summary && (
+              <p className="mt-3 border-t border-white/10 pt-3 text-sm text-text-primary">{data.summary.text}</p>
+            )}
             {feature.key === 'bookings' && feature.allowed && data?.collection && (
               <CollectionEditor key={data.collection.mode + String(data.collection.percent)} collection={data.collection} onSaved={() => { void refetch(); }} />
+            )}
+            {feature.key === 'bookings' && feature.allowed && data && (
+              <GreetingEditor greeting={data.greeting} onSaved={() => { void refetch(); }} />
             )}
           </AppCard>
         ))}
       </main>
+    </div>
+  );
+}
+
+function GreetingEditor({ greeting, onSaved }: { greeting: string; onSaved: () => void }) {
+  const [text, setText] = useState(greeting);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+
+  async function save() {
+    setError('');
+    setSaved(false);
+    try {
+      await api.put('/assistant/greeting', { text });
+      setSaved(true);
+      onSaved();
+    } catch {
+      setError('No se pudo guardar el saludo.');
+    }
+  }
+
+  return (
+    <div className="mt-3 border-t border-white/10 pt-3">
+      <p className="text-sm font-semibold text-text-primary">Saludo</p>
+      <p className="mt-1 text-sm leading-relaxed text-text-secondary">
+        Es lo primero que lee quien te escribe. Si lo dejas vacío, se usa el saludo de siempre.
+      </p>
+      <textarea
+        className="mt-2 w-full rounded bg-white/10 px-3 py-2 text-sm text-text-primary"
+        rows={3}
+        maxLength={400}
+        placeholder={defaultGreeting}
+        value={text}
+        onChange={event => { setText(event.target.value); setSaved(false); }}
+      />
+      <button type="button" className="mt-2 text-sm text-primary-gold" onClick={() => void save()}>
+        Guardar saludo
+      </button>
+      {saved && <p className="mt-2 text-sm text-text-secondary">Saludo guardado.</p>}
+      {error && <p className="mt-2 text-sm text-text-secondary">{error}</p>}
     </div>
   );
 }
