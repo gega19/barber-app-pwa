@@ -18,9 +18,11 @@ type Feature = {
   active: boolean;
   needsChannel: boolean;
 };
+type Collection = { mode: 'none' | 'deposit' | 'full'; percent: number | null; holdMinutes: number };
 type Assistant = {
   features: Feature[];
   channel: { required: boolean; connected: boolean; name: string | null; preview: boolean };
+  collection: Collection;
 };
 
 const titles: Record<string, string> = {
@@ -129,9 +131,71 @@ function AssistantPage() {
             {feature.chosen && feature.needsChannel && data && (
               <WhatsappNotice connected={data.channel.connected} name={data.channel.name} onConnect={connect} />
             )}
+            {feature.key === 'bookings' && feature.allowed && data?.collection && (
+              <CollectionEditor key={data.collection.mode + String(data.collection.percent)} collection={data.collection} onSaved={() => { void refetch(); }} />
+            )}
           </AppCard>
         ))}
       </main>
+    </div>
+  );
+}
+
+function CollectionEditor({ collection, onSaved }: { collection: Collection; onSaved: () => void }) {
+  const [mode, setMode] = useState(collection.mode);
+  const [percent, setPercent] = useState(String(collection.percent ?? 30));
+  const [error, setError] = useState('');
+
+  async function save(next = mode) {
+    setError('');
+    try {
+      await api.put('/assistant/collection', {
+        mode: next,
+        percent: Number(percent),
+        holdMinutes: collection.holdMinutes,
+      });
+      onSaved();
+    } catch {
+      setMode(collection.mode);
+      setError('No se pudo guardar cómo cobras la reserva.');
+    }
+  }
+
+  const options = [
+    ['none', 'Sin anticipo'],
+    ['deposit', 'Anticipo'],
+    ['full', 'Pago total'],
+  ] as const;
+
+  return (
+    <div className="mt-3 border-t border-white/10 pt-3">
+      <p className="text-sm font-semibold text-text-primary">Cobro para reservar</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className={'rounded-full px-3 py-1 text-sm ' + (mode === value ? 'bg-primary-gold text-[#1A1A1A]' : 'bg-white/10 text-text-secondary')}
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => { setMode(value); void save(value); }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {mode === 'deposit' && (
+        <label className="mt-2 block text-sm text-text-secondary">
+          Porcentaje
+          <input
+            className="ml-2 w-16 rounded bg-white/10 px-2 py-1 text-text-primary"
+            inputMode="numeric"
+            value={percent}
+            onChange={event => setPercent(event.target.value)}
+            onBlur={() => void save()}
+          />
+        </label>
+      )}
+      {error && <p className="mt-2 text-sm text-text-secondary">{error}</p>}
     </div>
   );
 }

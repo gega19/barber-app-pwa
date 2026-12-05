@@ -138,7 +138,8 @@ export interface Appointment {
   status: AppointmentStatus;
   paymentMethod?: string | null; // ID del método de pago
   paymentMethodName?: string | null; // Nombre del método de pago
-  paymentStatus?: string | null; // 'PENDING', 'VERIFIED', 'REJECTED'
+  paymentStatus?: string | null; // 'PENDING', 'VERIFIED', 'REJECTED', 'PARTIAL', 'NOT_REQUIRED'
+  balanceDue?: number | null;
   paymentProof?: string | null; // URL del comprobante
   notes?: string | null;
   rating?: number | null;
