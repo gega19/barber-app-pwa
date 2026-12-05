@@ -16,6 +16,8 @@ export function PaymentStatusWidget({ appointment }: PaymentStatusWidgetProps) {
         return { label: 'Verificado', type: 'success' as const };
       case 'REJECTED':
         return { label: 'Rechazado', type: 'error' as const };
+      case 'NOT_REQUIRED':
+        return { label: 'Se paga en la barbería', type: 'secondary' as const };
       case 'PENDING':
       default:
         return { label: 'Pendiente', type: 'warning' as const };
