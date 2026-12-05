@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import axios from 'axios';
 import { useParams, useRouter } from 'next/navigation';
 import { useBarberById } from '@/lib/hooks/useBarbers';
 import { useBarberServices } from '@/lib/hooks/useBarberServices';
 import { usePromotionsByBarber } from '@/lib/hooks/usePromotionsByBarber';
 import { useAvailableSlots } from '@/lib/hooks/useAvailableSlots';
-import { usePaymentMethods, usePaymentMethodWithConfig } from '@/lib/hooks/usePaymentMethods';
+import { usePaymentMethods } from '@/lib/hooks/usePaymentMethods';
 import { useAppointments } from '@/lib/hooks/useAppointments';
 import { BookingHeader } from '@/components/booking/BookingHeader';
 import { BookingStepIndicator } from '@/components/booking/BookingStepIndicator';
@@ -18,7 +19,6 @@ import { SummaryStep } from '@/components/booking/SummaryStep';
 import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingList } from '@/components/common/LoadingList';
 import { calculatePriceBreakdown, findActivePromotion, formatDateForAPI, getCurrentTime } from '@/lib/utils/bookingUtils';
-import { PaymentMethod } from '@/lib/api/endpoints';
 
 export default function BookingPage() {
   const params = useParams();
@@ -37,18 +37,13 @@ export default function BookingPage() {
   const { data: barber, isLoading: isLoadingBarber, error: barberError } = useBarberById(barberId);
   const { data: services = [], isLoading: isLoadingServices } = useBarberServices(barberId);
   const { data: promotions = [] } = usePromotionsByBarber(barberId);
-  const { data: availableSlots = [], isLoading: loadingSlots } = useAvailableSlots(
+  const { data: availableSlots = [], isLoading: loadingSlots, error: slotsError, refetch: refetchSlots } = useAvailableSlots(
     barberId,
     selectedDate,
     currentStep >= 1
   );
-  const { data: paymentMethods = [], isLoading: loadingPaymentMethods, error: paymentMethodsError } = usePaymentMethods();
+  const { data: paymentMethods = [], isLoading: loadingPaymentMethods, error: paymentMethodsError } = usePaymentMethods(barberId);
   const { createAppointment, isCreating } = useAppointments();
-
-  // Get payment method with config if needed
-  const { data: paymentMethodWithConfig } = usePaymentMethodWithConfig(
-    selectedPaymentId && currentStep >= 2 ? selectedPaymentId : null
-  );
 
   // Computed values
   const activePromotion = useMemo(() => findActivePromotion(promotions), [promotions]);
@@ -91,15 +86,7 @@ export default function BookingPage() {
         alert('Por favor selecciona un método de pago');
         return;
       }
-      // Check if payment method needs config (payment details screen)
-      const method = paymentMethodWithConfig || selectedPaymentMethod;
-      if (method?.type && method?.config && Object.keys(method.config).length > 0) {
-        // TODO: Navigate to payment details screen
-        // For now, just proceed to summary
-        setCurrentStep(3);
-      } else {
-        setCurrentStep(3);
-      }
+      setCurrentStep(3);
     } else if (currentStep === 3) {
       // Confirm booking
       await handleConfirmBooking();
@@ -108,6 +95,7 @@ export default function BookingPage() {
 
   // Handle confirm booking
   const handleConfirmBooking = async () => {
+    if (isCreating) return;
     if (!selectedTime || !selectedPaymentId || !barber) {
       alert('Por favor completa todos los campos');
       return;
@@ -124,10 +112,16 @@ export default function BookingPage() {
         currentTime: getCurrentTime(),
       });
 
-      alert(`¡Cita reservada con ${barber.name}!`);
+      alert(`Reserva creada con ${barber.name}. Pendiente de confirmación.`);
       router.back();
-    } catch (error: any) {
-      alert(error?.message || 'Error al crear la cita. Por favor intenta de nuevo.');
+    } catch (error) {
+      const message = axios.isAxiosError<{ message?: string }>(error) ? error.response?.data?.message : undefined;
+      if (axios.isAxiosError(error) && error.response?.status === 409) {
+        setSelectedTime(null);
+        setCurrentStep(1);
+        refetchSlots();
+      }
+      alert(message || 'Error al crear la cita. Por favor intenta de nuevo.');
     }
   };
 
@@ -178,6 +172,8 @@ export default function BookingPage() {
             selectedTime={selectedTime}
             availableSlots={availableSlots}
             loadingSlots={loadingSlots}
+            error={slotsError}
+            onRetry={() => refetchSlots()}
             onDateSelected={handleDateChange}
             onTimeSelected={setSelectedTime}
           />

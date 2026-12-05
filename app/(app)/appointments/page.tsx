@@ -24,7 +24,7 @@ export default function AppointmentsPage() {
   }, []);
 
   // Determinar si el usuario es barbero
-  const isBarber = user?.isBarber && user?.barberId != null;
+  const isBarber = !!user?.isBarber && user?.barberId != null;
 
   // Filtrar citas según el tab activo
   const filteredAppointments = useMemo(() => {

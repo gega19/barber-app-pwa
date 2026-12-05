@@ -8,7 +8,7 @@ import { Workplace } from '@/lib/api/endpoints';
 import { AppCard } from '@/components/common/AppCard';
 import { AppAvatar } from '@/components/common/AppAvatar';
 import { AppButton, ButtonType } from '@/components/common/AppButton';
-import { Star, StarOutline } from 'lucide-react';
+import { Star } from 'lucide-react';
 // Format date without date-fns
 function formatDate(dateString: string): string {
   const date = new Date(dateString);
@@ -110,7 +110,7 @@ export function WorkplaceReviewsTab({ workplace }: WorkplaceReviewsTabProps) {
         </div>
       ) : reviews.length === 0 && !canReview ? (
         <div className="flex flex-col items-center justify-center py-12">
-          <StarOutline className="w-16 h-16 text-text-secondary/50 mb-4" />
+          <Star className="w-16 h-16 text-text-secondary/50 mb-4" />
           <p className="text-text-secondary text-center">No hay reseñas aún</p>
         </div>
       ) : (

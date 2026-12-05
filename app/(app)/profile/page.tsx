@@ -8,6 +8,7 @@ import { authApi } from '@/lib/api/endpoints';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfileStatsCard } from '@/components/profile/ProfileStatsCard';
 import { ProfileInfoCard } from '@/components/profile/ProfileInfoCard';
+import { ProfileAssistantCard } from '@/components/profile/ProfileAssistantCard';
 import { ProfileBarberManagementCard } from '@/components/profile/ProfileBarberManagementCard';
 import { ProfileSettingsCard } from '@/components/profile/ProfileSettingsCard';
 import { ProfileOthersCard } from '@/components/profile/ProfileOthersCard';
@@ -30,7 +31,7 @@ export default function ProfilePage() {
   }, []);
 
   // Determinar si el usuario es barbero
-  const isBarber = user?.isBarber && user?.barberId != null;
+  const isBarber = !!user?.isBarber && user?.barberId != null;
 
   const handleEditField = (label: string, currentValue: string, fieldType: string) => {
     setEditField({ label, value: currentValue, type: fieldType });
@@ -41,7 +42,7 @@ export default function ProfilePage() {
     if (!user || !editField) return;
 
     try {
-      const updateData: any = { [editField.type]: newValue };
+      const updateData = { [editField.type]: newValue };
       const updatedUser = await authApi.updateProfile(updateData);
       
       // Actualizar el store
@@ -150,6 +151,8 @@ export default function ProfilePage() {
         {isBarber && user.barberId && (
           <ProfileBarberManagementCard userBarberId={user.barberId} />
         )}
+
+        {isBarber && user.barberId && <ProfileAssistantCard />}
 
         <ProfileSettingsCard
           isBarber={isBarber}

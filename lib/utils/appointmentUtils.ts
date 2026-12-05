@@ -3,8 +3,8 @@ import { Appointment, AppointmentStatus } from '@/lib/api/endpoints';
 /**
  * Formatea una fecha de cita en formato completo (ej: "Lunes, 15 Enero 2024")
  */
-export function formatAppointmentDate(dateString: string): string {
-  const date = new Date(dateString);
+export function formatAppointmentDate(dateString: string | Date): string {
+  const date = typeof dateString === 'string' ? new Date(`${dateString.slice(0, 10)}T00:00:00`) : dateString;
   return date.toLocaleDateString('es-ES', {
     weekday: 'long',
     day: 'numeric',
@@ -17,7 +17,7 @@ export function formatAppointmentDate(dateString: string): string {
  * Formatea una fecha de cita en formato corto (ej: "15 Ene 2024")
  */
 export function formatShortDate(dateString: string): string {
-  const date = new Date(dateString);
+  const date = typeof dateString === 'string' ? new Date(`${dateString.slice(0, 10)}T00:00:00`) : dateString;
   return date.toLocaleDateString('es-ES', {
     day: 'numeric',
     month: 'short',
@@ -70,7 +70,7 @@ export function getStatusConfig(status: AppointmentStatus) {
  * Parsea la fecha y hora de una cita y las combina en un Date
  */
 export function parseAppointmentDateTime(appointment: Appointment): Date {
-  const date = new Date(appointment.date);
+  const date = new Date(`${appointment.date.slice(0, 10)}T00:00:00`);
   const [hours, minutes] = appointment.time.split(':').map(Number);
   date.setHours(hours, minutes, 0, 0);
   return date;

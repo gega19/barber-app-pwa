@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { paymentMethodApi } from '@/lib/api/endpoints';
 
-export function usePaymentMethods() {
+export function usePaymentMethods(barberId?: string) {
   return useQuery({
-    queryKey: ['paymentMethods'],
-    queryFn: () => paymentMethodApi.getActivePaymentMethods(),
+    queryKey: ['paymentMethods', barberId],
+    queryFn: () => paymentMethodApi.getActivePaymentMethods(barberId),
     staleTime: 1000 * 60 * 10, // 10 minutes
   });
 }

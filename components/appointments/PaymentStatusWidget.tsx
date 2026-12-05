@@ -16,6 +16,10 @@ export function PaymentStatusWidget({ appointment }: PaymentStatusWidgetProps) {
         return { label: 'Verificado', type: 'success' as const };
       case 'REJECTED':
         return { label: 'Rechazado', type: 'error' as const };
+      case 'PARTIAL':
+        return { label: 'Anticipo recibido', type: 'warning' as const };
+      case 'NOT_REQUIRED':
+        return { label: 'Se paga en la barbería', type: 'secondary' as const };
       case 'PENDING':
       default:
         return { label: 'Pendiente', type: 'warning' as const };
@@ -33,6 +37,9 @@ export function PaymentStatusWidget({ appointment }: PaymentStatusWidgetProps) {
           text={statusConfig.label}
           type={statusConfig.type}
         />
+        {appointment.paymentStatus?.toUpperCase() === 'PARTIAL' && appointment.balanceDue != null && (
+          <p className="mt-1 text-sm text-text-secondary">Saldo {appointment.balanceDue}</p>
+        )}
       </div>
     </div>
   );

@@ -84,7 +84,8 @@ export default function AppLayout({
     !pathname.startsWith('/workplace/') &&
     !pathname.startsWith('/barber/') &&
     !pathname.startsWith('/appointments/') &&
-    !pathname.startsWith('/booking/');
+    !pathname.startsWith('/booking/') &&
+    pathname !== '/assistant';
 
   return (
     <div className="min-h-screen bg-background-dark">

@@ -138,7 +138,8 @@ export interface Appointment {
   status: AppointmentStatus;
   paymentMethod?: string | null; // ID del método de pago
   paymentMethodName?: string | null; // Nombre del método de pago
-  paymentStatus?: string | null; // 'PENDING', 'VERIFIED', 'REJECTED'
+  paymentStatus?: string | null; // 'PENDING', 'VERIFIED', 'REJECTED', 'PARTIAL', 'NOT_REQUIRED'
+  balanceDue?: number | null;
   paymentProof?: string | null; // URL del comprobante
   notes?: string | null;
   rating?: number | null;
@@ -208,7 +209,7 @@ export const authApi = {
       location?: string;
       country?: string;
       gender?: string;
-      avatar?: string;
+      avatar?: string | null;
       avatarSeed?: string;
     }): Promise<User> => {
       const response = await api.put<{ success: boolean; data: User }>('/auth/profile', data);
@@ -467,9 +468,9 @@ export interface PaymentMethod {
 }
 
 export const paymentMethodApi = {
-  getActivePaymentMethods: async (): Promise<PaymentMethod[]> => {
+  getActivePaymentMethods: async (barberId?: string): Promise<PaymentMethod[]> => {
     const response = await api.get<{ success: boolean; data: PaymentMethod[] }>(
-      '/payment-methods'
+      '/payment-methods', { params: { barberId } }
     );
     return response.data.data;
   },
