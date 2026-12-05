@@ -1,8 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle, Mail } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { AppCard } from '@/components/common/AppCard';
 import { api } from '@/lib/api/client';
 import { useAuthStore } from '@/lib/store/auth-store';
@@ -13,6 +14,13 @@ type Feature = {
   allowed: boolean;
   reason: string;
   support: string | null;
+  chosen: boolean;
+  active: boolean;
+  needsChannel: boolean;
+};
+type Assistant = {
+  features: Feature[];
+  channel: { required: boolean; connected: boolean; name: string | null; preview: boolean };
 };
 
 const titles: Record<string, string> = {
@@ -29,30 +37,51 @@ const descriptions: Record<string, string> = {
   summaries: 'Cierre del mes con citas atendidas y dinero recibido.',
 };
 
-function statusLabel(feature: Feature) {
-  if (feature.allowed) return 'Habilitada';
-  if (feature.reason === 'Piloto pausado') return 'Pausada';
-  return 'No habilitada';
+export default function AssistantRoute() {
+  return (
+    <Suspense fallback={<p className="p-4 text-sm text-text-secondary">Consultando acceso…</p>}>
+      <AssistantPage />
+    </Suspense>
+  );
 }
 
-export default function AssistantPage() {
+function AssistantPage() {
   const router = useRouter();
+  const params = useSearchParams();
   const barberId = useAuthStore(state => state.user?.barberId);
+  const [notice, setNotice] = useState('');
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['assistant-features', barberId],
-    queryFn: async () => (await api.get<Feature[]>('/pilot/me')).data,
+    queryKey: ['assistant', barberId],
+    queryFn: async () => (await api.get<Assistant>('/assistant')).data,
     enabled: !!barberId,
   });
+
+  async function change(feature: Feature, enabled: boolean) {
+    setNotice('');
+    try {
+      await api.put('/assistant/features/' + feature.key, { enabled });
+      await refetch();
+    } catch {
+      setNotice('No se pudo cambiar esta función.');
+    }
+  }
+
+  async function connect() {
+    setNotice('');
+    try {
+      const response = await api.post<{ authorizeUrl: string; preview: boolean }>('/assistant/whatsapp', { client: 'web' });
+      window.location.href = response.data.authorizeUrl;
+    } catch {
+      setNotice('Activa reservas o recordatorios antes de conectar WhatsApp.');
+    }
+  }
+
+  const result = params.get('whatsapp');
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#1A1A1A] to-[#0F0F0F]">
       <header className="sticky top-0 z-10 flex items-center gap-2 bg-background-card px-2 py-3">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="rounded-lg p-2"
-          aria-label="Volver"
-        >
+        <button type="button" onClick={() => router.back()} className="rounded-lg p-2" aria-label="Volver">
           <ArrowLeft className="h-6 w-6 text-text-primary" />
         </button>
         <h1 className="flex-1 text-center text-xl font-semibold text-text-primary">Asistente</h1>
@@ -60,45 +89,85 @@ export default function AssistantPage() {
       </header>
       <main className="space-y-3 px-4 py-5">
         <p className="px-1 text-sm leading-relaxed text-text-secondary">
-          Estas funciones atienden a tus clientes. Si una aparece como no habilitada, todavía no
-          está activa en tu cuenta: puedes pedir que soporte la active.
+          Enciende lo que quieras usar. Si algo no está habilitado, lo pides a soporte.
         </p>
+        {result === 'connected' && <p className="text-sm text-primary-gold">WhatsApp de atención conectado.</p>}
+        {result === 'error' && <p className="text-sm text-text-secondary">No se pudo confirmar el WhatsApp. Puedes intentarlo de nuevo.</p>}
+        {notice && <p className="text-sm text-text-secondary">{notice}</p>}
         {isLoading && <p className="px-1 text-sm text-text-secondary">Consultando acceso…</p>}
         {isError && (
           <button type="button" className="text-primary-gold" onClick={() => refetch()}>
             Reintentar consulta
           </button>
         )}
-        {data?.map(feature => (
+        {data?.features.map(feature => (
           <AppCard key={feature.key}>
-            <h2 className="font-semibold text-text-primary">{titles[feature.key] ?? feature.label}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
-              {descriptions[feature.key]}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span
-                className={
-                  feature.allowed
-                    ? 'inline-flex items-center gap-1.5 font-medium text-primary-gold'
-                    : 'text-text-secondary'
-                }
-              >
-                {feature.allowed && <CheckCircle size={16} />}
-                {statusLabel(feature)}
-              </span>
-              {feature.support && (
-                <a
-                  className="inline-flex items-center gap-1 rounded-md border border-primary-gold/40 px-2.5 py-1.5 text-primary-gold"
-                  href={feature.support}
-                  aria-label={`Solicitar acceso a ${feature.label}`}
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <h2 className="font-semibold text-text-primary">{titles[feature.key] ?? feature.label}</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{descriptions[feature.key]}</p>
+              </div>
+              {feature.allowed && (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={feature.chosen}
+                  aria-label={titles[feature.key] ?? feature.label}
+                  className={'mt-1 h-7 w-12 shrink-0 rounded-full p-1 transition ' + (feature.chosen ? 'bg-primary-gold' : 'bg-white/15')}
+                  onClick={() => change(feature, !feature.chosen)}
                 >
-                  <Mail size={14} /> Solicitar acceso
-                </a>
+                  <span className={'block h-5 w-5 rounded-full bg-white transition ' + (feature.chosen ? 'translate-x-5' : '')} />
+                </button>
               )}
             </div>
+            {feature.reason === 'Piloto pausado' && <p className="mt-3 text-sm text-text-secondary">En pausa</p>}
+            {feature.support && (
+              <a className="mt-3 inline-flex items-center gap-1 text-sm text-primary-gold" href={feature.support}>
+                <Mail size={14} /> Solicitar acceso
+              </a>
+            )}
+            {feature.chosen && feature.needsChannel && data && (
+              <WhatsappNotice connected={data.channel.connected} name={data.channel.name} onConnect={connect} />
+            )}
           </AppCard>
         ))}
       </main>
+    </div>
+  );
+}
+
+function WhatsappNotice({
+  connected,
+  name,
+  onConnect,
+}: {
+  connected: boolean;
+  name: string | null;
+  onConnect: () => void;
+}) {
+  if (connected) {
+    return (
+      <div className="mt-3 flex items-center gap-2 text-sm text-text-secondary">
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+        <span className="min-w-0 flex-1 truncate">{name ?? 'WhatsApp conectado'}</span>
+        <button type="button" className="text-primary-gold" onClick={onConnect}>
+          Cambiar
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-3 rounded-xl border border-amber-400/45 bg-amber-400/10 px-3 py-3">
+      <p className="flex items-center gap-2 text-sm font-semibold text-amber-300">
+        <AlertTriangle className="h-4 w-4 shrink-0" />
+        Falta conectar WhatsApp
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-text-secondary">
+        Sin el número de atención, esta función todavía no puede responder a tus clientes.
+      </p>
+      <button type="button" className="mt-2 text-sm font-semibold text-primary-gold" onClick={onConnect}>
+        Conectar WhatsApp
+      </button>
     </div>
   );
 }
